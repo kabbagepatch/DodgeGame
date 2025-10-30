@@ -1,0 +1,51 @@
+[gd_scene load_steps=6 format=3 uid="uid://ca4bx2o6fa3xo"]
+
+[ext_resource type="Script" uid="uid://tk5tj1cjrwgs" path="res://scripts/main.gd" id="1_arbyl"]
+[ext_resource type="PackedScene" uid="uid://cetl7usox6fd3" path="res://scenes/player.tscn" id="2_875cr"]
+[ext_resource type="PackedScene" uid="uid://c5vb2annvo3gq" path="res://scenes/mob.tscn" id="2_i50m7"]
+[ext_resource type="PackedScene" uid="uid://dh7gfx5osy38p" path="res://scenes/hud.tscn" id="4_auvvm"]
+
+[sub_resource type="Curve2D" id="Curve2D_y36o4"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 480, 0, 0, 0, 0, 0, 480, 720, 0, 0, 0, 0, 0, 720, 0, 0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[node name="Main" type="Node"]
+script = ExtResource("1_arbyl")
+mob_scene = ExtResource("2_i50m7")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.249165, 0.334224, 0.5726, 1)
+
+[node name="Player" parent="." instance=ExtResource("2_875cr")]
+
+[node name="MobTimer" type="Timer" parent="."]
+wait_time = 0.5
+
+[node name="ScoreTimer" type="Timer" parent="."]
+
+[node name="StartTimer" type="Timer" parent="."]
+wait_time = 2.0
+one_shot = true
+
+[node name="StartPosition" type="Marker2D" parent="."]
+position = Vector2(240, 450)
+
+[node name="MobPath" type="Path2D" parent="."]
+curve = SubResource("Curve2D_y36o4")
+
+[node name="MobSpawnLocation" type="PathFollow2D" parent="MobPath"]
+
+[node name="HUD" parent="." instance=ExtResource("4_auvvm")]
+
+[connection signal="hit" from="Player" to="." method="game_over"]
+[connection signal="timeout" from="MobTimer" to="." method="_on_mob_timer_timeout"]
+[connection signal="timeout" from="ScoreTimer" to="." method="_on_score_timer_timeout"]
+[connection signal="timeout" from="StartTimer" to="." method="_on_start_timer_timeout"]
+[connection signal="start_game" from="HUD" to="." method="new_game"]
